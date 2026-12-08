@@ -3,6 +3,8 @@
  *
  * - weekdayName(date): 'Saturday' and so on.
  * - suggestStart(today, raceDate): the start date to suggest for a race.
+ * - addDays(date, days) and mondayOnOrBefore(date): plain date math on ISO
+ *   strings, in UTC so a daylight-saving change cannot shift a day.
  * - mondayOnOrAfter(date): the date itself if it is a Monday, else the next
  *   Monday. The form suggests it as the plan start.
  * - readPlanDraft(draft): reads the form's text boxes. It returns
@@ -52,10 +54,10 @@ const DAY_NAMES = [
 
 export const weekdayName = (date: IsoDate): string => DAY_NAMES[weekday(date)]
 
-const addDays = (date: IsoDate, days: number): IsoDate =>
+export const addDays = (date: IsoDate, days: number): IsoDate =>
   new Date(dayOf(date) + days * MS_PER_DAY).toISOString().slice(0, 10)
 
-const mondayOnOrBefore = (date: IsoDate): IsoDate =>
+export const mondayOnOrBefore = (date: IsoDate): IsoDate =>
   addDays(date, -((weekday(date) + 6) % 7))
 
 /**

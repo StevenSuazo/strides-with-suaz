@@ -3,6 +3,9 @@
  *
  * Signed out: an email and password form. Signed in: the app (the Sign out
  * button is on the More tab, see AccountCard). Must sit inside AuthProvider.
+ *
+ * onTryDemo (optional): when passed, the sign-in form also shows a "Try the
+ * demo" button that calls it. Without it there is no button.
  */
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { isValidEmail } from './email'
@@ -11,7 +14,13 @@ import { useAuth } from './useAuth'
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error)
 
-export const LoginGate = ({ children }: { children: ReactNode }) => {
+export const LoginGate = ({
+  children,
+  onTryDemo,
+}: {
+  children: ReactNode
+  onTryDemo?: () => void
+}) => {
   const { auth, state } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -72,6 +81,11 @@ export const LoginGate = ({ children }: { children: ReactNode }) => {
       <button type="submit" disabled={signingIn}>
         Sign in
       </button>
+      {onTryDemo && (
+        <button type="button" onClick={onTryDemo}>
+          Try the demo
+        </button>
+      )}
       {error && <p role="alert">{error}</p>}
     </form>
   )

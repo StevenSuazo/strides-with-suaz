@@ -21,6 +21,23 @@ main > h1 {
   margin: 48px var(--space) 0;
 }
 
+/* Demo mode notice */
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px var(--space);
+  padding: 8px var(--space);
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.demo-banner p {
+  margin: 0;
+  font-weight: 600;
+}
+
 /* This week */
 .this-week .countdown {
   color: var(--muted);
