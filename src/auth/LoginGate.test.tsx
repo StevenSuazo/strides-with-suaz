@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from './AuthProvider'
 import { AccountCard } from './AccountCard'
 import { LoginGate } from './LoginGate'
@@ -8,10 +8,10 @@ import { createMemoryAuth, type MemoryAuth } from './memory'
 
 const me = { id: 'u1', email: 'me@example.com' }
 
-const renderGate = (auth: MemoryAuth) =>
+const renderGate = (auth: MemoryAuth, onTryDemo?: () => void) =>
   render(
     <AuthProvider auth={auth}>
-      <LoginGate>
+      <LoginGate onTryDemo={onTryDemo}>
         <p>The app</p>
         <AccountCard />
       </LoginGate>
@@ -41,6 +41,25 @@ describe('LoginGate', () => {
     expect(await screen.findByLabelText('Email')).toBeInTheDocument()
     expect(screen.getByLabelText('Password')).toBeInTheDocument()
     expect(screen.queryByText('The app')).not.toBeInTheDocument()
+  })
+
+  it('has no demo button when onTryDemo is not passed', async () => {
+    renderGate(createMemoryAuth())
+    await screen.findByLabelText('Email')
+    expect(
+      screen.queryByRole('button', { name: 'Try the demo' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('calls onTryDemo when Try the demo is clicked, without signing in', async () => {
+    const onTryDemo = vi.fn()
+    renderGate(createMemoryAuth(), onTryDemo)
+    await userEvent
+      .setup()
+      .click(await screen.findByRole('button', { name: 'Try the demo' }))
+    expect(onTryDemo).toHaveBeenCalledTimes(1)
+    // It is a plain button, not a submit: the form's checks never ran.
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('hides the password as you type it', async () => {
